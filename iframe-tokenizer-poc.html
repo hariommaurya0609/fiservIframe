@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>iFrame - Tokenizer POC</title>
+  <script>
+  window.addEventListener('message', function(event) {
+    // For POC, allow from any origin, but restrict in production
+    // if (event.origin !== "http://localhost:8000") return;
+    try {
+      var data = JSON.parse(event.data);
+      console.log("Received from parent message:", data);
+      if (data.type === "config") {
+        if (data.config.css) {
+          var style = document.createElement('style');
+          style.innerHTML = data.config.css;
+          document.head.appendChild(style);
+        }
+        if (data.config.fieldWidth) {
+          var input = document.getElementById('cardNumber');
+          console.log("Setting field width to:", data.config.fieldWidth);
+          if (input) input.style.width = data.config.fieldWidth + "px";
+        }
+      }
+    } catch (e) {}
+  }, false);
+
+  function sendTokenToParent() {
+    var token = "tok_" + Math.random().toString(36).substr(2, 10);
+    window.parent.postMessage(
+      JSON.stringify({ type: "token", token: token }),
+      "*" // For POC, allow any origin. Restrict in production.
+    );
+  }
+  </script>
+</head>
+<body>
+  <input type="text" id="cardNumber" placeholder="Enter card number" />
+  <button onclick="sendTokenToParent()">Tokenize</button>
+</body>
+</html>
